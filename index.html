@@ -297,7 +297,7 @@ const OBRA_L1   = "EDIFICIO";          // primera palabra del logo
 const OBRA_L2   = "MAPOCHO";       // nombre destacado (en dorado)
 const OBRA_SLUG = "mapocho";              // sin espacios ni tildes (para memoria del celular)
 const REUNION_N = 1;                   // número de reunión
-const REUNION_TXT = "Reunión N°3 · 30 Noviembre 2026 · Semana 30 de Noviembre al 04 de Diciembre";
+const REUNION_TXT = "Reunión N°1 · 16 Noviembre 2026 · Semana 16 al 20 de Noviembre";
 
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx1cjW1pzrSzB5vF7eNzLSkgii96tk8oiN_PB-LlVl4rqm1nsvKNmbxYb9lIPCzAT_lrw/exec";
 
@@ -305,8 +305,7 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx1cjW1pzrSzB5vF7eNz
 const RESPONSABLES = [
   {nombre:"JMPlaza",            resp:"Obra",                admin:true},
   {nombre:"Patricio Vargas",    resp:"Patricio Vargas",     admin:true},
-  {nombre:"Tomás Vidal",        resp:"Tomás Vidal",         admin:true}, 
-  {nombre:"Diego Claro",        resp:"Diego Claro",         admin:true},
+  {nombre:"Tomás Vidal",        resp:"Tomás Vidal",         admin:true},
   {nombre:"Cristian Rodriguez", resp:"Cristian Rodriguez",  admin:false},
   {nombre:"Daniel Loyola",      resp:"Daniel Loyola",       admin:false},
   {nombre:"Carlos Urrutia",     resp:"Carlos Urrutia",      admin:false},
@@ -445,13 +444,16 @@ function setF(f, btn){
 function getFiltered(){
   let list = tareas;
   if (curFilter==='mis' && !user.admin)
-    list = list.filter(t=>t.resp.includes(user.resp));
+    list = list.filter(t=>esMia(t));
   if (curFilter==='pend') list = list.filter(t=>!t.cumpl||t.cumpl==='Pendiente');
   if (curFilter==='no')   list = list.filter(t=>t.cumpl==='No Cumple');
   return list;
 }
 
-function canEdit(t){ return user.admin || t.resp.includes(user.resp); }
+// Compara nombres sin importar mayúsculas, tildes ni espacios extra
+function normN(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim(); }
+function esMia(t){ const u=normN(user.resp); return !!u && normN(t.resp).includes(u); }
+function canEdit(t){ return user.admin || esMia(t); }
 
 function fechaCls(f){
   try{
@@ -482,7 +484,7 @@ function renderTable(){
     const tipoCls = t.tipo==='ATRASADO' ? 'tp-at' : 'tp-ac';
 
     const respChips = t.resp.split('/').map(r=>
-      `<span class="r-chip${r.trim()===user.resp?' mine':''}">${r.trim()}</span>`
+      `<span class="r-chip${normN(r)===normN(user.resp)?' mine':''}">${r.trim()}</span>`
     ).join(' ');
 
     const cumplEl = edit
